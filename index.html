@@ -106,7 +106,7 @@
             <div class="relative transform-style-3d rotate-x-12 scale-90" id="heroImage">
                 <!-- 屏幕光晕 -->
                 <div class="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl opacity-30 blur-lg"></div>
-                <img src="assets/banner1.png" alt="Main Interface" class="relative w-full rounded-xl shadow-2xl border border-white/10 bg-black object-cover">
+                <img src="assets/banner.png" alt="Main Interface" class="relative w-full rounded-xl shadow-2xl border border-white/10 bg-black object-cover">
                 
                 <!-- 浮动元素装饰 -->
                 <!-- <div class="absolute -right-12 top-20 w-48 p-3 bg-black/90 border border-white/10 rounded-lg shadow-2xl backdrop-blur-md hidden md:block floating-badge">
@@ -137,7 +137,7 @@
         <div class="max-w-7xl mx-auto">
             <div class="mb-24 border-l-2 border-white/20 pl-6">
                 <h2 class="text-4xl font-bold mb-2" data-i18n="index.modules.title">Core Modules</h2>
-                <p class="text-gray-500" data-i18n="index.modules.subtitle">基于插件化架构的六大核心能力</p>
+                <p class="text-gray-500" data-i18n="index.modules.subtitle">基于插件化架构的五大核心能力</p>
             </div>
 
             <!-- 1. Live2D 引擎 -->
@@ -179,16 +179,12 @@
             <!-- 2. 语音与唤醒 -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-32 feature-section">
                 <div class="relative">
-                    <div class="absolute inset-0 bg-green-900/10 blur-[80px] rounded-full"></div>
-                    <div class="tech-border rounded-2xl p-6 relative bg-black h-[400px] flex flex-col justify-between overflow-hidden group">
-                        <img src="assets/唤醒词.png" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition duration-700 mix-blend-screen">
-                        <div class="relative z-10">
-                            <img src="assets/floating-window.png" class="w-12 h-12 mb-4 rounded border border-white/20 bg-black/50">
-                        </div>
-                        <div class="relative z-10 font-mono text-xs text-green-400">
-                            &gt; detecting_audio_stream...<br>
-                            &gt; wake_word_detected: "Hi, Xiaozhi"<br>
-                            &gt; latency: 12ms
+                    <div class="absolute inset-0 bg-green-900/20 blur-[80px] rounded-full"></div>
+                    <div class="tech-border rounded-2xl p-2 relative bg-black">
+                        <img src="assets/唤醒词.png" class="w-full rounded-xl opacity-90 hover:opacity-100 transition duration-700" alt="本地唤醒词">
+                        <div class="absolute bottom-6 left-6 right-6 bg-black/80 backdrop-blur border border-white/10 p-4 rounded-lg flex justify-between items-center">
+                            <span class="text-xs font-mono text-gray-400">&gt; wake_word_detected: "嘿, 小智"</span>
+                            <span class="text-xs font-mono text-green-400">latency: 12ms</span>
                         </div>
                     </div>
                 </div>
@@ -199,10 +195,84 @@
                         隐私优先。基于 sherpa-onnx-node 的 KeywordSpotter 在本地运行。<br>
                         后台音频窗口 (AudioWindow) 独立采集 PCM，主进程零阻塞。
                     </p>
+                    <ul class="space-y-3 text-sm text-gray-500 font-mono">
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                            <span data-i18n="index.wake.feat1">本地模型 · 热更新 · 节流保护</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                            <span data-i18n="index.wake.feat2">持续监听 · 低延迟响应 · 隐私友好</span>
+                        </li>
+                    </ul>
                 </div>
             </div>
 
-            <!-- 3. AIoT 控制 -->
+            <!-- 3. MCP 工具链 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-32 feature-section">
+                <div class="order-2 md:order-1">
+                    <div class="text-xs font-mono text-blue-400 mb-4 border border-blue-500/30 inline-block px-2 py-1 rounded">PLUGIN :: MCP</div>
+                    <h3 class="text-3xl md:text-5xl font-bold mb-6" data-i18n="index.mcp.title">MCP 工具链</h3>
+                    <p class="text-gray-400 text-lg leading-relaxed mb-8" data-i18n="index.mcp.desc" data-i18n-html>
+                        AI 的手，伸进你的桌面。MCP 工具链内置，能力可开关、可扩展。<br>
+                        应用控制 · 视觉感知 · 系统调节 · 插件扩展，一站打通。
+                    </p>
+                    <ul class="space-y-3 text-sm text-gray-500 font-mono">
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                            <span data-i18n="index.mcp.feat1">应用控制 · 视觉感知 · 系统调节</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                            <span data-i18n="index.mcp.feat2">插件扩展 · 能力可开关 · 持续扩展</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="order-1 md:order-2 relative">
+                    <div class="absolute inset-0 bg-blue-900/20 blur-[80px] rounded-full"></div>
+                    <div class="tech-border rounded-2xl p-2 relative bg-black">
+                        <img src="assets/mcp.png" class="w-full rounded-xl opacity-90 hover:opacity-100 transition duration-700" alt="MCP 工具链">
+                        <div class="absolute bottom-6 left-6 right-6 bg-black/80 backdrop-blur border border-white/10 p-4 rounded-lg flex justify-between items-center">
+                            <span class="text-xs font-mono text-gray-400">MCP TOOLS: READY</span>
+                            <span class="text-xs font-mono text-blue-400">4 modules online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 桌面精灵宠物 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-32 feature-section">
+                <div class="relative">
+                    <div class="absolute inset-0 bg-pink-900/20 blur-[80px] rounded-full"></div>
+                    <div class="tech-border rounded-2xl p-2 relative bg-black">
+                        <img src="assets/精灵.png" class="w-full rounded-xl opacity-90 hover:opacity-100 transition duration-700" alt="桌面精灵宠物">
+                        <div class="absolute bottom-6 left-6 right-6 bg-black/80 backdrop-blur border border-white/10 p-4 rounded-lg flex justify-between items-center">
+                            <span class="text-xs font-mono text-gray-400">PET: Hina selected</span>
+                            <span class="text-xs font-mono text-pink-400">always on desktop</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-xs font-mono text-pink-400 mb-4 border border-pink-500/30 inline-block px-2 py-1 rounded">COMPANION :: DESKTOP PET</div>
+                    <h3 class="text-3xl md:text-5xl font-bold mb-6" data-i18n="index.pet.title">桌面精灵宠物</h3>
+                    <p class="text-gray-400 text-lg leading-relaxed mb-8" data-i18n="index.pet.desc" data-i18n-html>
+                        把可爱的陪伴，放进你的桌面。<br>
+                        常驻桌面 · 自由切换 · 轻量陪伴，多种宠物形象陪你工作与生活。
+                    </p>
+                    <ul class="space-y-3 text-sm text-gray-500 font-mono">
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span>
+                            <span data-i18n="index.pet.feat1">常驻桌面 · 自由切换 · 轻量陪伴</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span>
+                            <span data-i18n="index.pet.feat2">多种宠物形象，一键切换使用</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 5. AIoT 控制 -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 feature-section">
                 <div class="md:col-span-1 tech-border rounded-2xl p-8 bg-black/50 hover:bg-gray-900/50 transition flex flex-col justify-between h-[400px]">
                     <div>
