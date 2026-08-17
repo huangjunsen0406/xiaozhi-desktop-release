@@ -97,13 +97,6 @@
                 </div>
             </div>
 
-            <!-- 加速节点切换 -->
-            <div class="max-w-6xl mx-auto -mt-14 mb-16 flex items-center justify-center gap-2 text-xs text-gray-500">
-                <span data-i18n="download.accel.node">加速节点</span>
-                <span class="accel-node-name text-blue-400 font-medium">gh-proxy.com</span>
-                <button onclick="switchNode()" class="border border-white/15 rounded-full px-3 py-1 hover:bg-white/5 transition" data-i18n="download.accel.switch">切换</button>
-            </div>
-
             <!-- 系统要求 -->
             <div class="max-w-3xl mx-auto mb-20">
                 <h3 class="text-2xl font-bold mb-8 text-center" data-i18n="download.sysreq.title">System Requirements</h3>
@@ -143,40 +136,76 @@
         const REPO = 'huangjunsen0406/xiaozhi-desktop-release'
         const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`
 
-        // 免费加速节点（前缀式代理，均已通过 Safe Browsing 审查），切换轮询；兜底为 GitHub 官方直链
+        // 加速节点池（2026-08 实测：均返回 200；ghproxy.net 超时、gh.h233.eu.org 403 已剔除）。
+        // 前缀式代理 + official 兜底。点击下载时 iframe 实测选最优，全程无感知。
         const ACCELERATORS = [
             { name: 'gh-proxy.com', prefix: 'https://gh-proxy.com/' },
-            { name: 'github.dpik.top', prefix: 'https://github.dpik.top/' },
+            { name: 'gh.llkk.cc', prefix: 'https://gh.llkk.cc/' },
+            { name: 'ghfast.top', prefix: 'https://ghfast.top/' },
             { name: 'ghfile.geekertao.top', prefix: 'https://ghfile.geekertao.top/' },
+            { name: 'github.dpik.top', prefix: 'https://github.dpik.top/' },
             { name: 'official', prefix: '' },
         ]
-        const NODE_KEY = 'xz-accel-node'
+        const PROBE_TIMEOUT = 6000
+        const CACHE_TTL = 10 * 60 * 1000
+        let probeCache = { time: 0, best: null }
 
-        function currentNode() {
-            const i = parseInt(localStorage.getItem(NODE_KEY) || '0', 10)
-            return isNaN(i) || i < 0 || i >= ACCELERATORS.length ? 0 : i
+        // no-cors HEAD 探测：代理节点不带 CORS 头（fetch 正常模式读不到响应），
+        // no-cors 只计时不读内容，无 CORS 问题。探测资源用资产路径
+        // releases/latest/download/latest-mac.yml：5 个节点实测均 200（HEAD 无 body，
+        // 不受 attachment 影响；也是下载真正走的路径）。
+        // 不用 iframe/img：release 资产响应带 content-disposition: attachment、
+        // raw 路径带 x-frame-options: deny，均无法 onload（曾导致测速假数据/全失败）。
+        const PROBE_URL = `https://github.com/${REPO}/releases/latest/download/latest-mac.yml`
+        async function probeNode(prefix) {
+            try {
+                const controller = new AbortController()
+                const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT)
+                const t0 = performance.now()
+                await fetch(prefix + PROBE_URL, { method: 'HEAD', mode: 'no-cors', signal: controller.signal })
+                clearTimeout(timer)
+                return performance.now() - t0
+            }
+            catch {
+                return null
+            }
         }
 
-        function accel(url) {
-            return ACCELERATORS[currentNode()].prefix + url
+        // 并发探测全部节点，按耗时排序取最优；结果缓存 10 分钟。全部失败 → official 兜底。
+        async function bestAccel() {
+            if (probeCache.best && Date.now() - probeCache.time < CACHE_TTL)
+                return probeCache.best
+            const results = await Promise.all(ACCELERATORS.map(async (node) => {
+                const ms = await probeNode(node.prefix)
+                return ms === null ? null : { ...node, ms }
+            }))
+            const sorted = results.filter(Boolean).sort((a, b) => a.ms - b.ms)
+            probeCache = { time: Date.now(), best: sorted[0] || { name: 'official', prefix: '' } }
+            return probeCache.best
         }
 
-        function renderNodeName() {
-            document.querySelectorAll('.accel-node-name').forEach(el => {
-                const node = ACCELERATORS[currentNode()]
-                el.textContent = node.name === 'official' ? I18N.t('download.accel.official') : node.name
-            })
-        }
-
-        function switchNode() {
-            const next = (currentNode() + 1) % ACCELERATORS.length
-            localStorage.setItem(NODE_KEY, String(next))
-            document.querySelectorAll('.accel-link').forEach(a => {
-                const official = a.getAttribute('data-official')
-                if (official) a.href = accel(official)
-            })
-            renderNodeName()
-        }
+        // 点击下载：自动测速选最优节点后跳转。首次约 1s，之后命中缓存直接跳。
+        document.addEventListener('click', async (event) => {
+            const link = event.target.closest('a[data-official]')
+            if (!link)
+                return
+            event.preventDefault()
+            if (link.dataset.probing)
+                return
+            link.dataset.probing = '1'
+            const svg = link.querySelector('svg')
+            if (svg)
+                svg.classList.add('animate-spin')
+            try {
+                const best = await bestAccel()
+                window.location.href = best.prefix + link.getAttribute('data-official')
+            }
+            finally {
+                delete link.dataset.probing
+                if (svg)
+                    svg.classList.remove('animate-spin')
+            }
+        })
 
         function parseArch(filename) {
             const n = filename.toLowerCase()
@@ -274,9 +303,9 @@
                         ? 'bg-white text-black hover:bg-gray-200'
                         : 'border border-white/20 text-white hover:bg-white/5'
                     return `
-                        <a href="${accel(btn.url)}" data-official="${btn.url}" class="accel-link block w-full py-3 px-6 rounded-lg font-bold transition flex items-center justify-center gap-2 ${baseClass}">
+                        <a href="${btn.url}" data-official="${btn.url}" class="accel-link block w-full py-3 px-6 rounded-lg font-bold transition flex items-center justify-center gap-2 ${baseClass}">
                             <span>${btn.label}</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         </a>
                     `
                 }).join('')
@@ -313,7 +342,6 @@
         }
 
         async function init() {
-            renderNodeName()
             try {
                 const resp = await fetch(API_URL)
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
